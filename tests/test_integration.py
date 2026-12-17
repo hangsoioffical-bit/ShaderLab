@@ -118,6 +118,14 @@ def test_differential_and_reproducer_roundtrip(lab):
     rep = lab.reproduce_run(bundle=path)
     assert rep["verdict"] == "reproduced", rep
     assert all(r["reproduced"] == "exact" for r in rep["obs"]["rows"])
+    # The UAV views (bounds) are part of the evidence and are compared on replay.
+    from pathlib import Path
+
+    bundle = json.loads(Path(path).read_text(encoding="utf-8"))
+    for run in bundle["runs"]:
+        b = run["observed"]["bindings"]
+        assert b and all(v["view"] in ("structured", "raw") and v["num_elements"] > 0 for v in b), b
+    assert all(not (r["drift"] or {}).get("bindings") for r in rep["obs"]["rows"])
 
 
 def test_policy_blocks_secondary_gpu(lab):
@@ -413,3 +421,19 @@ def envelope_size(env: dict) -> int:
     from shaderlab import envelope
 
     return envelope.size(env)
+
+
+def test_uav_arrays_are_refused_before_dispatch(lab):
+    # A resource array's descriptor index is not bounds-checked by D3D12, so the runner refuses it (WARP only).
+    src = """RWStructuredBuffer<uint> Arr[2] : register(u0);
+[numthreads(64, 1, 1)]
+void main(uint3 id : SV_DispatchThreadID) { Arr[NonUniformResourceIndex(id.x & 1u)][id.x] = id.x; }
+"""
+    case = {"schema": "shaderlab.testcase/1", "title": "uav array (refused)", "shader": {"source": src},
+            "dispatch": [1, 1, 1],
+            "buffers": [{"slot": 0, "count": 64, "init": "zero", "readback": True},
+                        {"slot": 1, "count": 64, "init": "zero", "readback": True}]}
+    tc = lab.create_test_case(testcase=case)["obs"]["testcase_id"]
+    r = lab.execute_test_case(testcase_id=tc, adapter="warp", iterations=1)
+    assert r["verdict"] == "execution_error", r
+    assert "array" in r["summary"], r["summary"]

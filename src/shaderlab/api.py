@@ -393,6 +393,8 @@ class ShaderLab:
         doc = call.doc
         exe: dict[str, Any] = {"ms": round(call.proc.wall_ms, 1), "peak_mem": call.proc.peak_memory_bytes,
                                "cpu_user_ms": call.proc.cpu_user_ms, "adapter": doc.get("adapter"), "device": doc.get("device")}
+        if isinstance(doc.get("bindings"), list):
+            exe["bindings"] = doc["bindings"][:8]  # UAV views the runner created (slot, kind, stride, elements)
         rec["stages"]["execute"] = exe
         if doc.get("status") != "ok":
             err = doc.get("error") or {}
@@ -1100,6 +1102,7 @@ class ShaderLab:
                 "verdict": r["verdict"], "outputs_sha256": r.get("outputs_sha256"),
                 "mismatches": (r["stages"].get("compare") or {}).get("mismatches"),
                 "adapter": {k: (exe.get("adapter") or {}).get(k) for k in ("description", "vendor_id", "device_id", "driver_version", "pci")},
+                "bindings": exe.get("bindings"),
                 "toolchain": r["toolchain"]}})
         bundle = {"schema": "shaderlab.reproducer/1", "source_run": run_id, "created": utcnow(),
                   "testcase_id": rec["testcase_id"], "testcase": tc, "runs": runs,
@@ -1167,6 +1170,9 @@ class ShaderLab:
                      if old_adapter.get(k) != new_adapter.get(k)}
             if old_tch != rec["toolchain"]["id"]:
                 drift["toolchain"] = [old_tch, rec["toolchain"]["id"]]
+            new_bindings = (rec["stages"].get("execute") or {}).get("bindings")
+            if obs_old.get("bindings") is not None and obs_old.get("bindings") != new_bindings:
+                drift["bindings"] = [obs_old.get("bindings"), new_bindings]  # UAV views differ: bounds differ
             rows.append({"cfg": label, "original": r.get("run_id"), "rerun": rec["run_id"], "verdict": rec["verdict"],
                          "reproduced": "exact" if same_verdict and same_out else ("verdict_only" if same_verdict else "no"),
                          "drift": drift or None})

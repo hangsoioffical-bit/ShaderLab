@@ -15,7 +15,8 @@ A test case is plain JSON:
   "semantics": {"ub_free": bool, "notes": [...]}
 }
 
-Every buffer is a uint32 array bound as a root UAV at register u<slot>.
+Every buffer is a uint32 array bound at register u<slot> through a descriptor-table
+UAV view sized to the buffer (out-of-range reads return 0, writes are dropped).
 """
 
 from __future__ import annotations

@@ -60,7 +60,11 @@ descriptor; each job buffer then gets a view that matches the shader's declarati
 * a buffer the shader does not declare → raw view it never touches.
 
 So every access is bounds-checked against the test case's buffer: out-of-range reads return 0 and
-out-of-range writes are dropped (root UAVs, used up to 0.2.0, carry no size at all).
+out-of-range writes are dropped (root UAVs, used up to 0.2.0, carry no size at all). This relies on root
+signature **version 1.0**, whose descriptor ranges are always DESCRIPTORS_VOLATILE + DATA_VOLATILE; with a
+1.1 range at default (static) flags, out-of-bounds access would be undefined. The views the runner created
+are stored in each run record (`stages.execute.bindings`) and in reproducer bundles; `reproduce_run`
+reports a `bindings` drift if a replay sized them differently.
 
 The declarations come from the container, never from the job file, whose format is unchanged:
 `PSV0` gives each UAV's register range and class, and the `dx.resources` metadata of the `DXIL` part

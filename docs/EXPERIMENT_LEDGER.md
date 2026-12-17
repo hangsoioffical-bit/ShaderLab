@@ -91,7 +91,7 @@ Most important ones and what was verified:
   collisions were silently ignored.
 Result: 74 tests pass (57 unit, 17 integration). A regression check found that corpus files carry an
 `origin.corpus` marker; that one boolean marker is allowed, everything else must regenerate exactly.
-Not fixed (documented in KNOWN_LIMITATIONS.md): no bounds checking for root UAVs, no OS filesystem sandbox.
+Not fixed in E8 (documented in KNOWN_LIMITATIONS.md): no bounds checking for root UAVs (fixed in E9), no OS filesystem sandbox.
 
 ## E9 — Bounds-checked descriptor-table UAVs replace root UAVs (PASS on WARP)
 Q: can the runner bind every buffer through a view sized to it, so out-of-range accesses read 0 and
@@ -121,3 +121,25 @@ rests on the D3D12 specification and the driver. Evidence: tests in `tests/test_
 measurements used temporary stores, no ids are kept.
 Status: done. KNOWN_LIMITATIONS.md and ARCHITECTURE.md updated; job file format unchanged, result JSON
 gains an additive `bindings` array.
+
+## E10 — Review and close-out of the E9 UAV binding (FIXED)
+Two independent checks, then fixes.
+* **Microsoft documentation** (learn.microsoft.com "Root Signature Version 1.1", D3D12_DESCRIPTOR_RANGE_FLAGS,
+  CreateUnorderedAccessView; DirectX-Specs ResourceBinding): root descriptors have no bounds checking; in root
+  signature 1.0 every range is DESCRIPTORS_VOLATILE + DATA_VOLATILE, the mode in which out-of-bounds buffer view
+  accesses are defined (reads 0, writes dropped); a 1.1 range with default flags is static and out-of-bounds access
+  is undefined; null UAV descriptors read 0 and drop writes. The runner uses 1.0 — kept, with the reason in a comment.
+  The docs are silent on partly out-of-range raw accesses and are not fully self-consistent (KNOWN_LIMITATIONS.md).
+* **Independent parser review** (read-only agent; DXC + the device-free `bindings` subcommand; 1,500 random
+  byte-flip mutations, no crashes or hangs). Findings and fixes:
+  - Medium: bounded UAV arrays were accepted; D3D12 does not bounds-check the descriptor index, so
+    `Arr[i]` with i past the array reached other descriptors or past the heap. Now refused (test added, WARP).
+  - Low: metadata entries were not capped (6 MB input → 926 MB peak) and BLOCKINFO abbreviations were copied per
+    block (541 KB input → 10.7 s). Both now capped and fail closed.
+  - Hand-crafted input: a repeated `dx.resources` named node replaced the first (LLVM appends); now refused.
+  - Informational, not changed: the stride has no second source (PSV0 has none). A forged stride can give wrong
+    results but cannot reach outside the buffer, since NumElements = floor(bytes / stride). The PSV0 cross-check only
+    catches reader bugs; for validated input the validator already enforces agreement.
+* Bindings metadata (`stages.execute.bindings`) is now stored in run records and reproducer bundles, and
+  `reproduce_run` reports a `bindings` drift.
+Result: 77 tests pass; runner builds without warnings. Out-of-range behaviour on `hw:0` remains untested by policy.

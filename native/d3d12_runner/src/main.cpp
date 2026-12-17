@@ -637,6 +637,10 @@ class DxilResourceReader {
   static constexpr unsigned kBlockInfoBlock = 0, kModuleBlock = 8, kConstantsBlock = 11, kMetadataBlock = 15;
   static constexpr int kMaxDepth = 16;
   static constexpr size_t kMaxAbbrevOps = 64, kMaxStoredOps = 16u << 20;
+  // Bounds on hostile input: metadata entries, and abbreviation definitions copied from
+  // BLOCKINFO into blocks (each block gets its own copy).
+  static constexpr size_t kMaxMetadata = 1u << 20, kMaxCopiedAbbrevs = 1u << 20;
+  size_t copied_abbrevs_ = 0;
 
   struct AbbrevOp {
     uint8_t enc;  // 0 literal, 1 fixed, 2 vbr, 3 array, 4 char6, 5 blob
@@ -755,7 +759,11 @@ class DxilResourceReader {
     std::vector<Abbrev> abbrevs;
     if (block != kBlockInfoBlock) {
       auto it = blockinfo_.find(block);
-      if (it != blockinfo_.end()) abbrevs = it->second;
+      if (it != blockinfo_.end()) {
+        copied_abbrevs_ += it->second.size() + 1;
+        if (copied_abbrevs_ > kMaxCopiedAbbrevs) return Bad("too many blocks with BLOCKINFO abbreviations");
+        abbrevs = it->second;
+      }
     }
     int64_t info_target = -1;  // BLOCKINFO: block id named by the last SETBID
     std::vector<uint64_t> ops;
@@ -826,7 +834,7 @@ class DxilResourceReader {
 
   bool MetadataRecord(uint32_t code, const std::vector<uint64_t>& ops) {
     stored_ops_ += ops.size() + 1;
-    if (stored_ops_ > kMaxStoredOps) return Bad("too much metadata");
+    if (stored_ops_ > kMaxStoredOps || md_.size() >= kMaxMetadata) return Bad("too much metadata");
     switch (code) {
       case 2: {  // VALUE: [type, value id]
         if (ops.size() != 2) return Bad("malformed VALUE");
@@ -851,6 +859,7 @@ class DxilResourceReader {
         return true;
       case 10:  // NAMED_NODE: [n x md id]
         if (!have_name_) return Bad("NAMED_NODE without NAME");
+        if (named_.count(name_)) return Bad("duplicate named metadata " + name_.substr(0, 32));  // LLVM would append
         named_[name_] = ops;
         have_name_ = false;
         return true;
@@ -1171,6 +1180,12 @@ bool PlanViews(const std::vector<UavDecl>& decls, const Job& job, std::vector<Ua
       *err = "shader declares " + RegisterRange(d) + "; only u0..u7 in space0 can be bound";
       return false;
     }
+    if (d.upper != d.lower) {
+      // A resource array is indexed by a descriptor index that D3D12 does not bounds-check:
+      // an index past the array could reach other descriptors or past the heap.
+      *err = "shader declares the resource array " + RegisterRange(d) + "; UAV arrays are not supported";
+      return false;
+    }
     if (d.cls == UavClass::kTyped) {
       *err = RegisterRange(d) + (d.kind == kKindTypedBuffer ? " is a typed buffer (RWBuffer)" : " is a texture UAV") +
              "; only RWStructuredBuffer and RWByteAddressBuffer are supported";
@@ -1353,6 +1368,14 @@ class Runner {
       p.ShaderVisibility = D3D12_SHADER_VISIBILITY_ALL;
       params.push_back(p);
     }
+    // Root signature 1.0 on purpose. In 1.0 every descriptor range behaves as
+    // DESCRIPTORS_VOLATILE | DATA_VOLATILE ("Root Signature Version 1.1", learn.microsoft.com),
+    // and the D3D12 resource-binding spec defines out-of-bounds buffer view accesses as safe
+    // (reads 0, writes dropped) only for volatile descriptors. A 1.1 UAV range with default
+    // flags is DESCRIPTORS_STATIC, where out-of-bounds access is undefined (may reset the
+    // device). Do not switch to 1.1 without DESCRIPTORS_VOLATILE (or
+    // DESCRIPTORS_STATIC_KEEPING_BUFFER_BOUNDS_CHECKS). Root descriptors are not used:
+    // they have no bounds checking at all.
     D3D12_ROOT_SIGNATURE_DESC rs{};
     rs.NumParameters = static_cast<UINT>(params.size());
     rs.pParameters = params.empty() ? nullptr : params.data();

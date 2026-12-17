@@ -51,6 +51,13 @@
   bounds behaviour rests on the D3D12 specification and the NVIDIA driver, not on a measurement here. The
   WARP-first gate for cases that are not generator-verified, WARP-first ordering in differential tests
   and the `hw:0` fault breaker (pause 5 min, disable after 2 faults in 24 h) remain as defence in depth.
+* The safe out-of-bounds behaviour depends on the root signature version. The runner uses version 1.0, where
+  every descriptor range is DESCRIPTORS_VOLATILE + DATA_VOLATILE; the D3D12 resource-binding spec defines
+  out-of-bounds buffer view access only for volatile descriptors (or DESCRIPTORS_STATIC_KEEPING_BUFFER_BOUNDS_CHECKS).
+  A 1.1 range with default flags is static, where out-of-bounds access is undefined and may reset the
+  device. Microsoft's pages do not say what a raw (ByteAddressBuffer) access that is only partly out of
+  range does, and the docs are not fully consistent about volatile vs static semantics (reviewed for E10).
+* Resource arrays (`RWStructuredBuffer<T> a[N]`) are refused: D3D12 does not bounds-check descriptor indices.
 * View types and structured strides come from the container itself: the `dx.resources` metadata of the
   validated `DXIL` part, read by a small LLVM 3.7 bitstream reader in the runner and cross-checked against
   `PSV0` (register ranges and classes must agree, or the run is refused). The stride is not in `PSV0`, so
