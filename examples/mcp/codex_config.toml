@@ -1,0 +1,6 @@
+[mcp_servers.shaderlab]
+command = "uv"
+args = ["run", "--project", "E:/Agent_Auto_Shader", "shaderlab-mcp"]
+env = { SHADERLAB_HOME = "E:/Agent_Auto_Shader/.shaderlab" }
+startup_timeout_sec = 60
+tool_timeout_sec = 300

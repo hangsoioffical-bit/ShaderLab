@@ -1,0 +1,7 @@
+{
+  "name": "shaderlab",
+  "transport": "stdio",
+  "command": "uv",
+  "args": ["run", "--project", "E:/Agent_Auto_Shader", "shaderlab-mcp"],
+  "env": {"SHADERLAB_HOME": "E:/Agent_Auto_Shader/.shaderlab"}
+}

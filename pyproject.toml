@@ -1,0 +1,37 @@
+[project]
+name = "shaderlab"
+version = "0.1.0"
+description = "Agent-native GPU shader compiler correctness toolkit: compile, validate, execute and verify HLSL compute shaders with persistent evidence."
+readme = "README.md"
+license = "Apache-2.0"
+requires-python = ">=3.11"
+authors = [{ name = "ShaderLab contributors" }]
+classifiers = [
+  "Programming Language :: Python :: 3",
+  "Operating System :: Microsoft :: Windows",
+  "Topic :: Software Development :: Compilers",
+  "Topic :: Software Development :: Testing",
+]
+dependencies = [
+  "mcp==2.3.0",
+]
+
+[project.scripts]
+shaderlab = "shaderlab.cli:main"
+shaderlab-mcp = "shaderlab.mcp_server:main"
+
+[dependency-groups]
+dev = [
+  "pytest==9.2.0",
+]
+
+[build-system]
+requires = ["uv_build>=0.9,<0.14"]
+build-backend = "uv_build"
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+markers = [
+  "gpu: needs a D3D12 hardware adapter",
+  "native: needs the built native runner and DXC",
+]

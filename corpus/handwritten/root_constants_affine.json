@@ -1,0 +1,17 @@
+{
+  "schema": "shaderlab.testcase/1",
+  "title": "root constants: Out[i] = i * mulv + addv (cbuffer at b0)",
+  "origin": {"kind": "corpus", "author": "ShaderLab contributors", "license": "Apache-2.0"},
+  "shader": {
+    "lang": "hlsl",
+    "entry": "main",
+    "profile": "cs_6_0",
+    "source": "cbuffer Params : register(b0) { uint mulv; uint addv; };\nRWStructuredBuffer<uint> Out : register(u0);\n[numthreads(64, 1, 1)]\nvoid main(uint3 id : SV_DispatchThreadID) { Out[id.x] = id.x * mulv + addv; }\n"
+  },
+  "dispatch": [1, 1, 1],
+  "constants": [2654435761, 4294967295],
+  "buffers": [{"slot": 0, "count": 64, "init": "zero"}],
+  "expect": [{"slot": 0, "values": [4294967295, 2654435760, 1013904225, 3668339986, 2027808451, 387276916, 3041712677, 1401181142, 4055616903, 2415085368, 774553833, 3428989594, 1788458059, 147926524, 2802362285, 1161830750, 3816266511, 2175734976, 535203441, 3189639202, 1549107667, 4203543428, 2563011893, 922480358, 3576916119, 1936384584, 295853049, 2950288810, 1309757275, 3964193036, 2323661501, 683129966, 3337565727, 1697034192, 56502657, 2710938418, 1070406883, 3724842644, 2084311109, 443779574, 3098215335, 1457683800, 4112119561, 2471588026, 831056491, 3485492252, 1844960717, 204429182, 2858864943, 1218333408, 3872769169, 2232237634, 591706099, 3246141860, 1605610325, 4260046086, 2619514551, 978983016, 3633418777, 1992887242, 352355707, 3006791468, 1366259933, 4020695694]}],
+  "oracle": {"kind": "agent_supplied", "note": "expected = (i * 2654435761 + 4294967295) mod 2^32, computed by hand-checked Python"},
+  "semantics": {"ub_free": true, "notes": ["unsigned arithmetic wraps mod 2^32"]}
+}
