@@ -1,0 +1,58 @@
+{
+ "title": "Session 2: a new agent recovers the result and replays it",
+ "agent": "Claude Code subagent (claude-opus-5-5), fresh context, no access to session 1",
+ "task": "Someone already looked at the terrain heightmap shader on our GPU. Without redoing their work, tell me what was established and with what evidence, confirm that the result still reproduces today, and note anything that was NOT tested.",
+ "recorded_with": "scripts/agent_session_log.py",
+ "entries": [
+  {
+   "note": "Search for prior experiments on the terrain heightmap shader."
+  },
+  {
+   "cmd": "shaderlab find_related_experiments --query terrain heightmap",
+   "exit": 0,
+   "output": "{\"v\":\"shaderlab/1\",\"tool\":\"find_related_experiments\",\"status\":\"ok\",\"summary\":\"1 experiment(s) found\",\"obs\":{\"experiments\":[{\"id\":\"exp_1a284b01fad6743f7\",\"title\":\"Terrain heightmap vs Python model\",\"updated\":\"2026-12-17T15:48:04.163027Z\",\"matched\":[\"hypotheses\",\"question\",\"title\"],\"hypotheses\":{\"supported\":1},\"conclusions\":[{\"hyp\":\"hyp_1a284b02d692aa89b\",\"status\":\"supported\",\"statement\":\"The terrain shader output equals the Python-model expected heights on warp -O3, hw:0 -O3 and hw:0 -O0.\",\"note\":\"All 65536 heights match the Python-model expect values exactly on warp -O3, warp -O0, hw:0 -O3 and hw:0 -O0 (diff_1a284b03d8f915533, diff_1a284b05777643950: agr\",\"evidence\":5}]}]},\"next\":[\"get_experiment_evidence\"]}"
+  },
+  {
+   "note": "Fetch the evidence for the terrain heightmap experiment."
+  },
+  {
+   "cmd": "shaderlab get_experiment_evidence --experiment-id exp_1a284b01fad6743f7",
+   "exit": 0,
+   "output": "{\"v\":\"shaderlab/1\",\"tool\":\"get_experiment_evidence\",\"op\":\"exp_1a284b01fad6743f7\",\"status\":\"ok\",\"summary\":\"Terrain heightmap vs Python model: 1 hypotheses (0 open), 8 runs\",\"obs\":{\"title\":\"Terrain heightmap vs Python model\",\"question\":\"Does the terrain shader output match the Python model on hw:0 and WARP, and does -O0 change the result?\",\"hypotheses\":[{\"id\":\"hyp_1a284b02d692aa89b\",\"status\":\"supported\",\"statement\":\"The terrain shader output equals the Python-model expected heights on warp -O3, hw:0 -O3 and hw:0 -O0.\",\"evidence\":[\"run_1a284b02fa83447e0\",\"run_1a284b0402ab41aec\",\"run_1a284b03dbc71a085\",\"run_1a284b041707d8917\",\"run_1a284b057a4756ad1\"],\"note\":\"All 65536 heights match the Python-model expect values exactly on warp -O3, warp -O0, hw:0 -O3 and hw:0 -O0 (diff_1a284b03d8f915533, diff_1a284b05777643950: agree_pass, 1 distinct output). -O0 changes nothing. Caveats: oracle is agent_supplied (examples/terrain/make_terrain_case.py), ub_free is the \"}],\"run_verdicts\":{\"agree_pass\":2,\"pass\":6},\"runs\":[{\"id\":\"run_1a284b02fa83447e0\",\"verdict\":\"pass\",\"tc\":\"tc_cfe254c28bf96429\",\"summary\":\"PASS: 65536/65536 lanes match agent_supplied on warp (Microsoft Basic Render Driver, pci n/a, drv 10.0.26100.10248); 3/3 iterations identical\"},{\"id\":\"run_1a284b03dbc71a085\",\"verdict\":\"pass\",\"tc\":\"tc_cfe254c28bf96429\",\"summary\":\"PASS: 65536/65536 lanes match agent_supplied on warp (Microsoft Basic Render Driver, pci n/a, drv 10.0.26100.10248); 2/2 iterations identical\"},{\"id\":\"run_1a284b0402ab41aec\",\"verdict\":\"pass\",\"tc\":\"tc_cfe254c28bf96429\",\"summary\":\"PASS: 65536/65536 lanes match agent_supplied on hw:0 (NVIDIA GeForce RTX 3060, pci pci-redacted, drv 32.0.16.1088); 2/2 iterations identical\"},{\"id\":\"run_1a284b041707d8917\",\"verdict\":\"pass\",\"tc\":\"tc_cfe254c28bf96429\",\"summary\":\"PASS: 65536/65536 lanes match agent_supplied on hw:0 (NVIDIA GeForce RTX 3060, pci pci-redacted, drv 32.0.16.1088); 2/2 iterations identical\"},{\"id\":\"diff_1a284b03d8f915533\",\"verdict\":\"agree_pass\",\"tc\":\"tc_cfe254c28bf96429\",\"summary\":\"AGREE: all 3 configs match the oracle exactly\"},{\"id\":\"run_1a284b057a4756ad1\",\"verdict\":\"pass\",\"tc\":\"tc_cfe254c28bf96429\",\"summary\":\"PASS: 65536/65536 lanes match agent_supplied on warp (Microsoft Basic Render Driver, pci n/a, drv 10.0.26100.10248); 2/2 iterations identical\"},{\"id\":\"run_1a284b05a1a008a0a\",\"verdict\":\"pass\",\"tc\":\"tc_cfe254c28bf96429\",\"summary\":\"PASS: 65536/65536 lanes match agent_supplied on warp (Microsoft Basic Render Driver, pci n/a, drv 10.0.26100.10248); 2/2 iterations identical\"},{\"id\":\"diff_1a284b05777643950\",\"verdict\":\"agree_pass\",\"tc\":\"tc_cfe254c28bf96429\",\"summary\":\"AGREE: all 2 configs match the oracle exactly\"}]},\"ev\":[\"run_1a284b02fa83447e0\",\"run_1a284b03dbc71a085\",\"run_1a284b0402ab41aec\",\"run_1a284b041707d8917\",\"diff_1a284b03d8f915533\",\"run_1a284b057a4756ad1\",\"run_1a284b05a1a008a0a\",\"diff_1a284b05777643950\"]}"
+  },
+  {
+   "note": "Inspect the two differential runs to see which configs were covered."
+  },
+  {
+   "cmd": "shaderlab get_run --run-id diff_1a284b03d8f915533",
+   "exit": 0,
+   "output": "{\"v\":\"shaderlab/1\",\"tool\":\"get_run\",\"op\":\"diff_1a284b03d8f915533\",\"status\":\"ok\",\"verdict\":\"agree_pass\",\"summary\":\"AGREE: all 3 configs match the oracle exactly\",\"obs\":{\"section\":\"summary\",\"data\":{\"verdict\":\"agree_pass\",\"summary\":\"AGREE: all 3 configs match the oracle exactly\",\"testcase_id\":\"tc_cfe254c28bf96429\",\"experiment_id\":\"exp_1a284b01fad6743f7\",\"parent_id\":null,\"created\":\"2026-12-17T15:47:53.745812Z\",\"children\":3}},\"ev\":[\"diff_1a284b03d8f915533\"]}"
+  },
+  {
+   "cmd": "shaderlab get_run --run-id diff_1a284b05777643950",
+   "exit": 0,
+   "output": "{\"v\":\"shaderlab/1\",\"tool\":\"get_run\",\"op\":\"diff_1a284b05777643950\",\"status\":\"ok\",\"verdict\":\"agree_pass\",\"summary\":\"AGREE: all 2 configs match the oracle exactly\",\"obs\":{\"section\":\"summary\",\"data\":{\"verdict\":\"agree_pass\",\"summary\":\"AGREE: all 2 configs match the oracle exactly\",\"testcase_id\":\"tc_cfe254c28bf96429\",\"experiment_id\":\"exp_1a284b01fad6743f7\",\"parent_id\":null,\"created\":\"2026-12-17T15:47:59.693308Z\",\"children\":2}},\"ev\":[\"diff_1a284b05777643950\"]}"
+  },
+  {
+   "cmd": "shaderlab get_run --run-id run_1a284b0402ab41aec --section provenance",
+   "exit": 0,
+   "output": "{\"v\":\"shaderlab/1\",\"tool\":\"get_run\",\"op\":\"run_1a284b0402ab41aec\",\"status\":\"ok\",\"verdict\":\"pass\",\"summary\":\"PASS: 65536/65536 lanes match agent_supplied on hw:0 (NVIDIA GeForce RTX 3060, pci pci-redacted, drv 32.0.16.1088); 2/2 iterations identical\",\"obs\":{\"section\":\"provenance\",\"data\":{\"toolchain\":{\"dxc\":\"dxcompiler.dll: 1.9(5184-21d28f72)(1.9.2602.17) - 1.9.2602.17 (21d28f727)\",\"id\":\"tc-feba6f5e4bc6\",\"identity\":{\"dxc_sha256\":\"073a5d88b2643622905677ef463d1ca3d4dcc7ae4a8295431d36377a57e599d8\",\"dxc_version\":\"dxcompiler.dll: 1.9(5184-21d28f72)(1.9.2602.17) - 1.9.2602.17 (21d28f727)\",\"dxcompiler_sha256\":\"495033935c058fc6d318ac257afdfa910795bf41b7e5ba905a0e7191dc8bd4fa\",\"validator_sha256\":\"db108ffef7bcecb984bdccf2b4725719d65b2ce7f1ebc40019dbe6c5a7016e09\"},\"name\":\"default\"},\"env_id\":\"env_6649eb4a341c\",\"inputs_sha256\":{},\"outputs_sha256\":{\"u0\":\"175424be22280917b56eb1ce343f1a91acf3167c55bc898f7fd4eee480de80e6\"},\"config_key\":\"736584c97b93d52ebddfc704\"}},\"ev\":[\"run_1a284b0402ab41aec\"]}"
+  },
+  {
+   "note": "Export a reproducer for the hw:0 evidence run run_1a284b0402ab41aec."
+  },
+  {
+   "cmd": "shaderlab export_reproducer --run-id run_1a284b0402ab41aec",
+   "exit": 0,
+   "output": "{\"v\":\"shaderlab/1\",\"tool\":\"export_reproducer\",\"op\":\"run_1a284b0402ab41aec\",\"status\":\"ok\",\"verdict\":\"exported\",\"summary\":\"reproducer for run_1a284b0402ab41aec: 1 config(s), test case tc_cfe254c28bf96429\",\"obs\":{\"path\":\"<repo>\\\\.demo_home\\\\agent\\\\reproducers\\\\run_1a284b0402ab41aec.json\",\"configs\":[\"hw:0 -O3 cs_6_0\"]},\"art\":{\"bundle\":\"sha256:20156b57f2d54889\"},\"next\":[\"reproduce_run\"]}"
+  },
+  {
+   "note": "Replay the exported bundle to check the hw:0 -O3 result still reproduces."
+  },
+  {
+   "cmd": "shaderlab reproduce_run --bundle <repo>\\.demo_home\\agent\\reproducers\\run_1a284b0402ab41aec.json",
+   "exit": 0,
+   "output": "{\"v\":\"shaderlab/1\",\"tool\":\"reproduce_run\",\"op\":\"repro_1a284b1c6847720d1\",\"status\":\"ok\",\"verdict\":\"reproduced\",\"summary\":\"REPRODUCED: 1/1 configs reproduced exactly (verdict + output hashes)\",\"obs\":{\"source_run\":\"run_1a284b0402ab41aec\",\"testcase_id\":\"tc_cfe254c28bf96429\",\"rows\":[{\"cfg\":\"hw:0 -O3 cs_6_0\",\"original\":\"run_1a284b0402ab41aec\",\"rerun\":\"run_1a284b1c6b0b29fca\",\"verdict\":\"pass\",\"reproduced\":\"exact\",\"drift\":null}]},\"ev\":[\"repro_1a284b1c6847720d1\",\"run_1a284b1c6b0b29fca\"],\"lim\":[\"ub_free is the author's claim; ShaderLab has not verified it\"]}"
+  }
+ ]
+}

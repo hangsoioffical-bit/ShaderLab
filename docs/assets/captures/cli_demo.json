@@ -1,0 +1,125 @@
+{
+ "captured_with": "scripts/capture_readme_demo.py",
+ "steps": [
+  {
+   "label": "capabilities",
+   "cmd": "shaderlab get_capabilities",
+   "exit": 0,
+   "output": "{\"v\":\"shaderlab/1\",\"tool\":\"get_capabilities\",\"status\":\"ok\",\"summary\":\"ShaderLab 0.1.0: 3 D3D12 adapters, generator uint_expr/1\",\"obs\":{\"version\":\"0.1.0\",\"env_id\":\"env_6649eb4a341c\",\"backends\":[\"d3d12:hw:0\",\"d3d12:hw:1 (disabled by policy)\",\"d3d12:warp\"],\"languages\":[\"hlsl compute (cs_6_0..cs_6_9) -> DXIL\"],\"generators\":[\"uint_expr/1\"],\"oracles\":[\"reference_interpreter (generated cases)\",\"agent_supplied expect values\",\"differential (configs vs each other)\"],\"verdicts\":[\"compile_error\",\"compiler_crash\",\"executed\",\"execution_error\",\"mismatch\",\"nondeterministic\",\"pass\",\"resource_limit\",\"timeout\",\"validation_error\"],\"limits\":{\"source_bytes\":65536,\"buffers\":8,\"buffer_bytes\":16777216,\"iterations\":100,\"compile_timeout_s\":60.0,\"run_timeout_s\":60.0},\"tools\":[\"compare_results\",\"compile_shader\",\"create_test_case\",\"execute_test_case\",\"export_reproducer\",\"find_related_experiments\",\"generate_test_case\",\"get_artifact\",\"get_capabilities\",\"get_environment\",\"get_experiment_evidence\",\"get_run\",\"inspect_shader\",\"list_backends\",\"record_hypothesis\",\"record_result\",\"reproduce_run\",\"run_differential_test\",\"start_experiment\",\"validate_shader\"]},\"lim\":[\"v0.1: uint32 buffers only, exact comparison, no float tolerances yet\",\"no OS filesystem sandbox: inputs are validated instead (preprocessor allow-list)\",\"hw:0 runs only generator-verified cases or cases that already completed on warp\"],\"next\":[\"get_environment\",\"generate_test_case\",\"execute_test_case\"]}"
+  },
+  {
+   "label": "generate",
+   "cmd": "shaderlab generate_test_case --seed 7",
+   "exit": 0,
+   "output": "{\"v\":\"shaderlab/1\",\"tool\":\"generate_test_case\",\"op\":\"tc_eae877b17728469e\",\"status\":\"ok\",\"verdict\":\"created\",\"summary\":\"tc_eae877b17728469e: uint_expr/1 seed=7 ops=12, 256 lanes, oracle reference_interpreter\",\"obs\":{\"testcase_id\":\"tc_eae877b17728469e\",\"lanes\":256,\"dispatch\":[4,1,1],\"ub_free\":true},\"art\":{\"source\":\"sha256:51a746d1a637c50c\"},\"next\":[\"execute_test_case\",\"run_differential_test\"]}"
+  },
+  {
+   "label": "quickstart (warp)",
+   "cmd": "shaderlab execute_test_case --testcase-id tc_eae877b17728469e --adapter warp",
+   "exit": 0,
+   "output": "{\"v\":\"shaderlab/1\",\"tool\":\"execute_test_case\",\"op\":\"run_1a284b6317b666bdf\",\"status\":\"ok\",\"verdict\":\"pass\",\"summary\":\"PASS: 256/256 lanes match reference_interpreter on warp (Microsoft Basic Render Driver, pci n/a, drv 10.0.26100.10248); 3/3 iterations identical\",\"obs\":{\"tc\":\"tc_eae877b17728469e\",\"cfg\":\"warp (default -O3) cs_6_0\",\"lanes\":256,\"mismatch\":0,\"deterministic\":true,\"gpu_us_med\":6.2},\"conf\":{\"basis\":\"exact match against independent reference interpreter\",\"lanes\":256},\"ev\":[\"run_1a284b6317b666bdf\"],\"art\":{\"dxil\":\"sha256:a5d1410074ca148e\",\"disasm\":\"sha256:835560523aceb116\",\"dxil_signed\":\"sha256:586e423e57f558d6\",\"out_u1\":\"sha256:2de108b54be89b86\"},\"lim\":[\"Evidence covers this input set and configuration only.\",\"WARP is a software rasterizer, not ground truth.\"],\"next\":[\"run_differential_test\",\"record_result\"]}"
+  },
+  {
+   "label": "execute (hw:0)",
+   "cmd": "shaderlab execute_test_case --testcase-id tc_eae877b17728469e --iterations 3",
+   "exit": 0,
+   "output": "{\"v\":\"shaderlab/1\",\"tool\":\"execute_test_case\",\"op\":\"run_1a284b634d0e8be39\",\"status\":\"ok\",\"verdict\":\"pass\",\"summary\":\"PASS: 256/256 lanes match reference_interpreter on hw:0 (NVIDIA GeForce RTX 3060, pci pci-redacted, drv 32.0.16.1088); 3/3 iterations identical\",\"obs\":{\"tc\":\"tc_eae877b17728469e\",\"cfg\":\"hw:0 (default -O3) cs_6_0\",\"lanes\":256,\"mismatch\":0,\"deterministic\":true,\"gpu_us_med\":2.048,\"cache\":{\"compile\":true,\"validate\":true}},\"conf\":{\"basis\":\"exact match against independent reference interpreter\",\"lanes\":256},\"ev\":[\"run_1a284b634d0e8be39\"],\"art\":{\"dxil\":\"sha256:a5d1410074ca148e\",\"disasm\":\"sha256:835560523aceb116\",\"dxil_signed\":\"sha256:586e423e57f558d6\",\"out_u1\":\"sha256:2de108b54be89b86\"},\"lim\":[\"Evidence covers this input set and configuration only.\"],\"next\":[\"run_differential_test\",\"record_result\"]}"
+  },
+  {
+   "label": "differential",
+   "cmd": "shaderlab run_differential_test --testcase-id tc_eae877b17728469e",
+   "exit": 0,
+   "output": "{\"v\":\"shaderlab/1\",\"tool\":\"run_differential_test\",\"op\":\"diff_1a284b6386679a7ec\",\"status\":\"ok\",\"verdict\":\"agree_pass\",\"summary\":\"AGREE: all 3 configs match the oracle exactly\",\"obs\":{\"tc\":\"tc_eae877b17728469e\",\"configs\":[{\"cfg\":\"hw:0 -O3 cs_6_0\",\"run\":\"run_1a284b63abaaff73a\",\"verdict\":\"pass\",\"mismatch\":0,\"out\":\"e160eb2367b5\"},{\"cfg\":\"warp -O3 cs_6_0\",\"run\":\"run_1a284b63894e2fb85\",\"verdict\":\"pass\",\"mismatch\":0,\"out\":\"e160eb2367b5\"},{\"cfg\":\"hw:0 -O0 cs_6_0\",\"run\":\"run_1a284b63c198fe65d\",\"verdict\":\"pass\",\"mismatch\":0,\"out\":\"e160eb2367b5\"}],\"distinct_outputs\":1},\"ev\":[\"diff_1a284b6386679a7ec\",\"run_1a284b63abaaff73a\",\"run_1a284b63894e2fb85\",\"run_1a284b63c198fe65d\"],\"lim\":[\"agreement across configs is not proof of correctness; WARP is not ground truth\"],\"next\":[\"record_result\"]}"
+  },
+  {
+   "label": "create terrain",
+   "cmd": "shaderlab create_test_case --testcase @examples/terrain/terrain_case.json",
+   "exit": 0,
+   "output": "{\"v\":\"shaderlab/1\",\"tool\":\"create_test_case\",\"op\":\"tc_cfe254c28bf96429\",\"status\":\"ok\",\"verdict\":\"created\",\"summary\":\"tc_cfe254c28bf96429: procedural terrain heightmap 256x256 (integer value noise) (1 buffers, oracle agent_supplied)\",\"obs\":{\"testcase_id\":\"tc_cfe254c28bf96429\",\"oracle\":\"agent_supplied\",\"origin\":\"agent_supplied\",\"ub_free\":true},\"lim\":[\"ub_free is the author's claim; ShaderLab has not verified it\"],\"next\":[\"execute_test_case(adapter='warp')\"]}"
+  },
+  {
+   "label": "terrain on hw:0 first",
+   "cmd": "shaderlab execute_test_case --testcase-id tc_cfe254c28bf96429",
+   "exit": 1,
+   "output": "{\"v\":\"shaderlab/1\",\"tool\":\"execute_test_case\",\"status\":\"error\",\"summary\":\"hw:0 needs a completed WARP run of tc_cfe254c28bf96429 first (the shader is not generator-verified)\",\"error\":{\"code\":\"E_POLICY\",\"message\":\"hw:0 needs a completed WARP run of tc_cfe254c28bf96429 first (the shader is not generator-verified)\",\"hint\":\"run execute_test_case with adapter='warp' (same -D defines); a hang then surfaces as a WARP timeout instead of a TDR on the display GPU\"},\"next\":[\"get_capabilities\"]}"
+  },
+  {
+   "label": "terrain (warp)",
+   "cmd": "shaderlab execute_test_case --testcase-id tc_cfe254c28bf96429 --adapter warp --iterations 2",
+   "exit": 0,
+   "output": "{\"v\":\"shaderlab/1\",\"tool\":\"execute_test_case\",\"op\":\"run_1a284b642de4678f4\",\"status\":\"ok\",\"verdict\":\"pass\",\"summary\":\"PASS: 65536/65536 lanes match agent_supplied on warp (Microsoft Basic Render Driver, pci n/a, drv 10.0.26100.10248); 2/2 iterations identical\",\"obs\":{\"tc\":\"tc_cfe254c28bf96429\",\"cfg\":\"warp (default -O3) cs_6_0\",\"lanes\":65536,\"mismatch\":0,\"deterministic\":true,\"gpu_us_med\":780.45,\"cache\":{\"compile\":true,\"validate\":true}},\"ev\":[\"run_1a284b642de4678f4\"],\"art\":{\"dxil\":\"sha256:967042412661575d\",\"disasm\":\"sha256:43df9a90dafa0bd4\",\"dxil_signed\":\"sha256:08a679b7d9cd283c\",\"out_u0\":\"sha256:175424be22280917\"},\"lim\":[\"Evidence covers this input set and configuration only.\",\"Expected values were supplied by the caller and are not independently verified by ShaderLab.\",\"UB-freedom is asserted by the test author, not verified by ShaderLab.\",\"WARP is a software rasterizer, not ground truth.\"],\"next\":[\"run_differential_test\",\"record_result\"]}"
+  },
+  {
+   "label": "terrain (hw:0)",
+   "cmd": "shaderlab execute_test_case --testcase-id tc_cfe254c28bf96429 --iterations 3 --mode standard",
+   "exit": 0,
+   "output": "{\"v\":\"shaderlab/1\",\"tool\":\"execute_test_case\",\"op\":\"run_1a284b645ca5b3405\",\"status\":\"ok\",\"verdict\":\"pass\",\"summary\":\"PASS: 65536/65536 lanes match agent_supplied on hw:0 (NVIDIA GeForce RTX 3060, pci pci-redacted, drv 32.0.16.1088); 3/3 iterations identical\",\"obs\":{\"tc\":\"tc_cfe254c28bf96429\",\"cfg\":\"hw:0 (default -O3) cs_6_0\",\"lanes\":65536,\"mismatch\":0,\"deterministic\":true,\"gpu_us_med\":4.096,\"cache\":{\"compile\":true,\"validate\":true}},\"ev\":[\"run_1a284b645ca5b3405\"],\"art\":{\"dxil\":\"sha256:967042412661575df805465061d9ec9cd1c324255c06edb31cff4b2fb2a1868b\",\"disasm\":\"sha256:43df9a90dafa0bd4475cddbcb7cf5447f6bfd18caf211d88715d729746e10523\",\"dxil_signed\":\"sha256:08a679b7d9cd283c0e9f7b3b3613b54c70d972ac64a4a19d42f47d181a65c968\",\"out_u0\":\"sha256:175424be22280917b56eb1ce343f1a91acf3167c55bc898f7fd4eee480de80e6\"},\"lim\":[\"Evidence covers this input set and configuration only.\",\"Expected values were supplied by the caller and are not independently verified by ShaderLab.\",\"UB-freedom is asserted by the test author, not verified by ShaderLab.\"],\"next\":[\"run_differential_test\",\"record_result\"],\"detail\":{\"compile\":{\"ok\":true,\"ms\":42.4,\"errors\":0,\"warnings\":0,\"cached\":true,\"diagnostics\":[]},\"validate\":{\"valid\":true,\"validator_version\":\"1.9\",\"cached\":true,\"messages\":\"\"},\"execute\":{\"adapter\":\"hw:0 (NVIDIA GeForce RTX 3060, pci pci-redacted, drv 32.0.16.1088)\",\"error\":null,\"gpu_us\":{\"n\":3,\"min\":4.096,\"med\":4.096,\"p95\":5.018,\"p99\":5.1,\"max\":5.12},\"cpu_submit_wait_us\":{\"n\":3,\"min\":93.1,\"med\":101.4,\"p95\":359.07,\"p99\":381.974,\"max\":387.7},\"pso_create_us\":14495.3,\"peak_mem\":91557888},\"first_mismatches\":[],\"provenance\":{\"toolchain\":\"tc-feba6f5e4bc6\",\"dxc\":\"dxcompiler.dll: 1.9(5184-21d28f72)(1.9.2602.17) - 1.9.2602.17 (21d28f727)\",\"env\":\"env_6649eb4a341c\"}}}"
+  },
+  {
+   "label": "terrain differential",
+   "cmd": "shaderlab run_differential_test --testcase-id tc_cfe254c28bf96429",
+   "exit": 0,
+   "output": "{\"v\":\"shaderlab/1\",\"tool\":\"run_differential_test\",\"op\":\"diff_1a284b6499055bd40\",\"status\":\"ok\",\"verdict\":\"agree_pass\",\"summary\":\"AGREE: all 3 configs match the oracle exactly\",\"obs\":{\"tc\":\"tc_cfe254c28bf96429\",\"configs\":[{\"cfg\":\"hw:0 -O3 cs_6_0\",\"run\":\"run_1a284b64bdfc38528\",\"verdict\":\"pass\",\"mismatch\":0,\"out\":\"5d3f592e5c85\"},{\"cfg\":\"warp -O3 cs_6_0\",\"run\":\"run_1a284b649b82ec0dd\",\"verdict\":\"pass\",\"mismatch\":0,\"out\":\"5d3f592e5c85\"},{\"cfg\":\"hw:0 -O0 cs_6_0\",\"run\":\"run_1a284b64d18d68e60\",\"verdict\":\"pass\",\"mismatch\":0,\"out\":\"5d3f592e5c85\"}],\"distinct_outputs\":1},\"ev\":[\"diff_1a284b6499055bd40\",\"run_1a284b64bdfc38528\",\"run_1a284b649b82ec0dd\",\"run_1a284b64d18d68e60\"],\"lim\":[\"agreement across configs is not proof of correctness; WARP is not ground truth\"],\"next\":[\"record_result\"]}"
+  },
+  {
+   "label": "create synthetic",
+   "cmd": "shaderlab create_test_case --testcase @examples/terrain/terrain_synthetic_mismatch.json",
+   "exit": 0,
+   "output": "{\"v\":\"shaderlab/1\",\"tool\":\"create_test_case\",\"op\":\"tc_7836e5c322932e90\",\"status\":\"ok\",\"verdict\":\"created\",\"summary\":\"tc_7836e5c322932e90: SYNTHETIC mismatch demo: terrain with a wrong expected value at lane 20000 (1 buffers, oracle agent_supplied)\",\"obs\":{\"testcase_id\":\"tc_7836e5c322932e90\",\"oracle\":\"agent_supplied\",\"origin\":\"agent_supplied\",\"ub_free\":true},\"lim\":[\"ub_free is the author's claim; ShaderLab has not verified it\"],\"next\":[\"execute_test_case(adapter='warp')\"]}"
+  },
+  {
+   "label": "synthetic (warp)",
+   "cmd": "shaderlab execute_test_case --testcase-id tc_7836e5c322932e90 --adapter warp",
+   "exit": 0,
+   "output": "{\"v\":\"shaderlab/1\",\"tool\":\"execute_test_case\",\"op\":\"run_1a284b650e06ef74d\",\"status\":\"ok\",\"verdict\":\"mismatch\",\"summary\":\"MISMATCH: 1/65536 lanes differ from agent_supplied on warp (Microsoft Basic Render Driver, pci n/a, drv 10.0.26100.10248); first u0[20000] expected 0x00000096 got 0x00000097\",\"obs\":{\"tc\":\"tc_7836e5c322932e90\",\"cfg\":\"warp (default -O3) cs_6_0\",\"lanes\":65536,\"mismatch\":1,\"deterministic\":true,\"gpu_us_med\":2185.6,\"cache\":{\"compile\":true,\"validate\":true}},\"ev\":[\"run_1a284b650e06ef74d\"],\"art\":{\"dxil\":\"sha256:967042412661575d\",\"disasm\":\"sha256:43df9a90dafa0bd4\",\"dxil_signed\":\"sha256:08a679b7d9cd283c\",\"out_u0\":\"sha256:175424be22280917\"},\"lim\":[\"Evidence covers this input set and configuration only.\",\"Expected values were supplied by the caller and are not independently verified by ShaderLab.\",\"UB-freedom is asserted by the test author, not verified by ShaderLab.\",\"WARP is a software rasterizer, not ground truth.\"],\"next\":[\"get_run(section=mismatches)\",\"run_differential_test\",\"export_reproducer\",\"record_hypothesis\"]}"
+  },
+  {
+   "label": "mismatch detail",
+   "cmd": "shaderlab get_run --run-id run_1a284b650e06ef74d --section mismatches --limit 4",
+   "exit": 0,
+   "output": "{\"v\":\"shaderlab/1\",\"tool\":\"get_run\",\"op\":\"run_1a284b650e06ef74d\",\"status\":\"ok\",\"verdict\":\"mismatch\",\"summary\":\"MISMATCH: 1/65536 lanes differ from agent_supplied on warp (Microsoft Basic Render Driver, pci n/a, drv 10.0.26100.10248); first u0[20000] expected 0x00000096 got 0x00000097\",\"obs\":{\"section\":\"mismatches\",\"data\":{\"total\":1,\"recorded\":1,\"items\":[{\"actual\":\"0x00000097\",\"expected\":\"0x00000096\",\"lane\":20000,\"slot\":0,\"xor\":\"0x00000001\"}],\"next_offset\":null,\"note\":\"only the first 64 mismatches are recorded; fetch full output buffers with get_artifact\"}},\"ev\":[\"run_1a284b650e06ef74d\"]}"
+  },
+  {
+   "label": "start experiment",
+   "cmd": "shaderlab start_experiment --title terrain heightmap: GPU vs Python oracle --question Does the integer value-noise shader match the Python model on hw:0 and WARP?",
+   "exit": 0,
+   "output": "{\"v\":\"shaderlab/1\",\"tool\":\"start_experiment\",\"op\":\"exp_1a284b654a4cfb8e0\",\"status\":\"ok\",\"verdict\":\"created\",\"summary\":\"exp_1a284b654a4cfb8e0: terrain heightmap: GPU vs Python oracle\",\"obs\":{\"experiment_id\":\"exp_1a284b654a4cfb8e0\",\"possibly_related\":null},\"next\":[\"record_hypothesis\",\"execute_test_case(experiment_id=...)\"]}"
+  },
+  {
+   "label": "hypothesis",
+   "cmd": "shaderlab record_hypothesis --experiment-id exp_1a284b654a4cfb8e0 --statement hw:0 and WARP produce the Python heightmap exactly",
+   "exit": 0,
+   "output": "{\"v\":\"shaderlab/1\",\"tool\":\"record_hypothesis\",\"op\":\"hyp_1a284b655799bce0e\",\"status\":\"ok\",\"verdict\":\"open\",\"summary\":\"hyp_1a284b655799bce0e recorded under exp_1a284b654a4cfb8e0\",\"obs\":{\"hypothesis_id\":\"hyp_1a284b655799bce0e\"},\"next\":[\"execute_test_case\",\"run_differential_test\",\"record_result\"]}"
+  },
+  {
+   "label": "differential (linked)",
+   "cmd": "shaderlab run_differential_test --testcase-id tc_cfe254c28bf96429 --experiment-id exp_1a284b654a4cfb8e0",
+   "exit": 0,
+   "output": "{\"v\":\"shaderlab/1\",\"tool\":\"run_differential_test\",\"op\":\"diff_1a284b65657096349\",\"status\":\"ok\",\"verdict\":\"agree_pass\",\"summary\":\"AGREE: all 3 configs match the oracle exactly\",\"obs\":{\"tc\":\"tc_cfe254c28bf96429\",\"configs\":[{\"cfg\":\"hw:0 -O3 cs_6_0\",\"run\":\"run_1a284b65865f311ac\",\"verdict\":\"pass\",\"mismatch\":0,\"out\":\"5d3f592e5c85\"},{\"cfg\":\"warp -O3 cs_6_0\",\"run\":\"run_1a284b6567c6dd7fe\",\"verdict\":\"pass\",\"mismatch\":0,\"out\":\"5d3f592e5c85\"},{\"cfg\":\"hw:0 -O0 cs_6_0\",\"run\":\"run_1a284b659b6636f95\",\"verdict\":\"pass\",\"mismatch\":0,\"out\":\"5d3f592e5c85\"}],\"distinct_outputs\":1},\"ev\":[\"diff_1a284b65657096349\",\"run_1a284b65865f311ac\",\"run_1a284b6567c6dd7fe\",\"run_1a284b659b6636f95\"],\"lim\":[\"agreement across configs is not proof of correctness; WARP is not ground truth\"],\"next\":[\"record_result\"]}"
+  },
+  {
+   "label": "record result",
+   "cmd": "shaderlab record_result --hypothesis-id hyp_1a284b655799bce0e --status supported --run-ids [\"diff_1a284b65657096349\"] --note 3 configs agree with the Python oracle on 65536 lanes",
+   "exit": 0,
+   "output": "{\"v\":\"shaderlab/1\",\"tool\":\"record_result\",\"op\":\"hyp_1a284b655799bce0e\",\"status\":\"ok\",\"verdict\":\"supported\",\"summary\":\"hyp_1a284b655799bce0e -> supported (1 evidence run(s))\",\"ev\":[\"diff_1a284b65657096349\"]}"
+  },
+  {
+   "label": "export reproducer",
+   "cmd": "shaderlab export_reproducer --run-id diff_1a284b65657096349",
+   "exit": 0,
+   "output": "{\"v\":\"shaderlab/1\",\"tool\":\"export_reproducer\",\"op\":\"diff_1a284b65657096349\",\"status\":\"ok\",\"verdict\":\"exported\",\"summary\":\"reproducer for diff_1a284b65657096349: 3 config(s), test case tc_cfe254c28bf96429\",\"obs\":{\"path\":\"<repo>\\\\.demo_home\\\\reproducers\\\\diff_1a284b65657096349.json\",\"configs\":[\"hw:0 -O3 cs_6_0\",\"warp -O3 cs_6_0\",\"hw:0 -O0 cs_6_0\"]},\"art\":{\"bundle\":\"sha256:714967f7ba9add19\"},\"next\":[\"reproduce_run\"]}"
+  },
+  {
+   "label": "reproduce (fresh store)",
+   "cmd": "shaderlab reproduce_run --bundle <repo>\\.demo_home\\reproducers\\diff_1a284b65657096349.json",
+   "exit": 0,
+   "output": "{\"v\":\"shaderlab/1\",\"tool\":\"reproduce_run\",\"op\":\"repro_1a284b65d9da2f6fd\",\"status\":\"ok\",\"verdict\":\"reproduced\",\"summary\":\"REPRODUCED: 3/3 configs reproduced exactly (verdict + output hashes)\",\"obs\":{\"source_run\":\"diff_1a284b65657096349\",\"testcase_id\":\"tc_cfe254c28bf96429\",\"rows\":[{\"cfg\":\"warp -O3 cs_6_0\",\"original\":\"run_1a284b6567c6dd7fe\",\"rerun\":\"run_1a284b65dcbd607d2\",\"verdict\":\"pass\",\"reproduced\":\"exact\",\"drift\":null},{\"cfg\":\"hw:0 -O3 cs_6_0\",\"original\":\"run_1a284b65865f311ac\",\"rerun\":\"run_1a284b66026c498f8\",\"verdict\":\"pass\",\"reproduced\":\"exact\",\"drift\":null},{\"cfg\":\"hw:0 -O0 cs_6_0\",\"original\":\"run_1a284b659b6636f95\",\"rerun\":\"run_1a284b6616b861c33\",\"verdict\":\"pass\",\"reproduced\":\"exact\",\"drift\":null}]},\"ev\":[\"repro_1a284b65d9da2f6fd\",\"run_1a284b65dcbd607d2\",\"run_1a284b66026c498f8\",\"run_1a284b6616b861c33\"],\"lim\":[\"ub_free is the author's claim; ShaderLab has not verified it\"]}"
+  },
+  {
+   "label": "recall",
+   "cmd": "shaderlab find_related_experiments --query terrain heightmap",
+   "exit": 0,
+   "output": "{\"v\":\"shaderlab/1\",\"tool\":\"find_related_experiments\",\"status\":\"ok\",\"summary\":\"1 experiment(s) found\",\"obs\":{\"experiments\":[{\"id\":\"exp_1a284b654a4cfb8e0\",\"title\":\"terrain heightmap: GPU vs Python oracle\",\"updated\":\"2026-12-17T15:54:33.262313Z\",\"matched\":[\"hypotheses\",\"title\"],\"hypotheses\":{\"supported\":1},\"conclusions\":[{\"hyp\":\"hyp_1a284b655799bce0e\",\"status\":\"supported\",\"statement\":\"hw:0 and WARP produce the Python heightmap exactly\",\"note\":\"3 configs agree with the Python oracle on 65536 lanes\",\"evidence\":1}]}]},\"next\":[\"get_experiment_evidence\"]}"
+  }
+ ]
+}

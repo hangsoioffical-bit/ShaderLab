@@ -1,0 +1,71 @@
+{
+ "title": "Session 1: an agent investigates the terrain shader and records what it found",
+ "agent": "Claude Code subagent (claude-opus-5-5), fresh context",
+ "task": "Our procedural terrain shader in examples/terrain/terrain_case.json has expected heights from a Python model. Check whether its GPU output matches that model on our GPU and on WARP, and whether disabling optimisation (-O0) changes anything. Record what you find so that the next agent can pick it up.",
+ "recorded_with": "scripts/agent_session_log.py",
+ "entries": [
+  {
+   "note": "Orienting: check capabilities and look for prior experiments on the terrain shader before running anything."
+  },
+  {
+   "cmd": "shaderlab get_capabilities",
+   "exit": 0,
+   "output": "{\"v\":\"shaderlab/1\",\"tool\":\"get_capabilities\",\"status\":\"ok\",\"summary\":\"ShaderLab 0.1.0: 3 D3D12 adapters, generator uint_expr/1\",\"obs\":{\"version\":\"0.1.0\",\"env_id\":\"env_6649eb4a341c\",\"backends\":[\"d3d12:hw:0\",\"d3d12:hw:1 (disabled by policy)\",\"d3d12:warp\"],\"languages\":[\"hlsl compute (cs_6_0..cs_6_9) -> DXIL\"],\"generators\":[\"uint_expr/1\"],\"oracles\":[\"reference_interpreter (generated cases)\",\"agent_supplied expect values\",\"differential (configs vs each other)\"],\"verdicts\":[\"compile_error\",\"compiler_crash\",\"executed\",\"execution_error\",\"mismatch\",\"nondeterministic\",\"pass\",\"resource_limit\",\"timeout\",\"validation_error\"],\"limits\":{\"source_bytes\":65536,\"buffers\":8,\"buffer_bytes\":16777216,\"iterations\":100,\"compile_timeout_s\":60.0,\"run_timeout_s\":60.0},\"tools\":[\"compare_results\",\"compile_shader\",\"create_test_case\",\"execute_test_case\",\"export_reproducer\",\"find_related_experiments\",\"generate_test_case\",\"get_artifact\",\"get_capabilities\",\"get_environment\",\"get_experiment_evidence\",\"get_run\",\"inspect_shader\",\"list_backends\",\"record_hypothesis\",\"record_result\",\"reproduce_run\",\"run_differential_test\",\"start_experiment\",\"validate_shader\"]},\"lim\":[\"v0.1: uint32 buffers only, exact comparison, no float tolerances yet\",\"no OS filesystem sandbox: inputs are validated instead (preprocessor allow-list)\",\"hw:0 runs only generator-verified cases or cases that already completed on warp\"],\"next\":[\"get_environment\",\"generate_test_case\",\"execute_test_case\"]}"
+  },
+  {
+   "cmd": "shaderlab find_related_experiments --query terrain",
+   "exit": 0,
+   "output": "{\"v\":\"shaderlab/1\",\"tool\":\"find_related_experiments\",\"status\":\"ok\",\"summary\":\"0 experiment(s) found\",\"obs\":{\"experiments\":[]},\"next\":[\"start_experiment\"]}"
+  },
+  {
+   "note": "Registering the terrain test case and opening an experiment with a falsifiable hypothesis that GPU output matches the Python model."
+  },
+  {
+   "cmd": "shaderlab create_test_case --testcase @examples/terrain/terrain_case.json",
+   "exit": 0,
+   "output": "{\"v\":\"shaderlab/1\",\"tool\":\"create_test_case\",\"op\":\"tc_cfe254c28bf96429\",\"status\":\"ok\",\"verdict\":\"created\",\"summary\":\"tc_cfe254c28bf96429: procedural terrain heightmap 256x256 (integer value noise) (1 buffers, oracle agent_supplied)\",\"obs\":{\"testcase_id\":\"tc_cfe254c28bf96429\",\"oracle\":\"agent_supplied\",\"origin\":\"agent_supplied\",\"ub_free\":true},\"lim\":[\"ub_free is the author's claim; ShaderLab has not verified it\"],\"next\":[\"execute_test_case(adapter='warp')\"]}"
+  },
+  {
+   "cmd": "shaderlab start_experiment --title Terrain heightmap vs Python model --question Does the terrain shader output match the Python model on hw:0 and WARP, and does -O0 change the result?",
+   "exit": 0,
+   "output": "{\"v\":\"shaderlab/1\",\"tool\":\"start_experiment\",\"op\":\"exp_1a284b01fad6743f7\",\"status\":\"ok\",\"verdict\":\"created\",\"summary\":\"exp_1a284b01fad6743f7: Terrain heightmap vs Python model\",\"obs\":{\"experiment_id\":\"exp_1a284b01fad6743f7\",\"possibly_related\":null},\"next\":[\"record_hypothesis\",\"execute_test_case(experiment_id=...)\"]}"
+  },
+  {
+   "cmd": "shaderlab record_hypothesis --experiment-id exp_1a284b01fad6743f7 --statement The terrain shader output equals the Python-model expected heights on warp -O3, hw:0 -O3 and hw:0 -O0.",
+   "exit": 0,
+   "output": "{\"v\":\"shaderlab/1\",\"tool\":\"record_hypothesis\",\"op\":\"hyp_1a284b02d692aa89b\",\"status\":\"ok\",\"verdict\":\"open\",\"summary\":\"hyp_1a284b02d692aa89b recorded under exp_1a284b01fad6743f7\",\"obs\":{\"hypothesis_id\":\"hyp_1a284b02d692aa89b\"},\"next\":[\"execute_test_case\",\"run_differential_test\",\"record_result\"]}"
+  },
+  {
+   "note": "Running on WARP first, since hw:0 policy requires a completed WARP run for agent-supplied cases."
+  },
+  {
+   "cmd": "shaderlab execute_test_case --testcase-id tc_cfe254c28bf96429 --adapter warp --experiment-id exp_1a284b01fad6743f7 --mode standard",
+   "exit": 0,
+   "output": "{\"v\":\"shaderlab/1\",\"tool\":\"execute_test_case\",\"op\":\"run_1a284b02fa83447e0\",\"status\":\"ok\",\"verdict\":\"pass\",\"summary\":\"PASS: 65536/65536 lanes match agent_supplied on warp (Microsoft Basic Render Driver, pci n/a, drv 10.0.26100.10248); 3/3 iterations identical\",\"obs\":{\"tc\":\"tc_cfe254c28bf96429\",\"cfg\":\"warp (default -O3) cs_6_0\",\"lanes\":65536,\"mismatch\":0,\"deterministic\":true,\"gpu_us_med\":1667.7},\"ev\":[\"run_1a284b02fa83447e0\"],\"art\":{\"dxil\":\"sha256:967042412661575df805465061d9ec9cd1c324255c06edb31cff4b2fb2a1868b\",\"disasm\":\"sha256:43df9a90dafa0bd4475cddbcb7cf5447f6bfd18caf211d88715d729746e10523\",\"dxil_signed\":\"sha256:08a679b7d9cd283c0e9f7b3b3613b54c70d972ac64a4a19d42f47d181a65c968\",\"out_u0\":\"sha256:175424be22280917b56eb1ce343f1a91acf3167c55bc898f7fd4eee480de80e6\"},\"lim\":[\"Evidence covers this input set and configuration only.\",\"Expected values were supplied by the caller and are not independently verified by ShaderLab.\",\"UB-freedom is asserted by the test author, not verified by ShaderLab.\",\"WARP is a software rasterizer, not ground truth.\"],\"next\":[\"run_differential_test\",\"record_result\"],\"detail\":{\"compile\":{\"ok\":true,\"ms\":44.8,\"errors\":0,\"warnings\":0,\"cached\":false,\"diagnostics\":[]},\"validate\":{\"valid\":true,\"validator_version\":\"1.9\",\"cached\":false,\"messages\":\"\"},\"execute\":{\"adapter\":\"warp (Microsoft Basic Render Driver, pci n/a, drv 10.0.26100.10248)\",\"error\":null,\"gpu_us\":{\"n\":3,\"min\":1581.7,\"med\":1667.7,\"p95\":1806.21,\"p99\":1818.522,\"max\":1821.6},\"cpu_submit_wait_us\":{\"n\":3,\"min\":2960,\"med\":3355.6,\"p95\":5073.52,\"p99\":5226.224,\"max\":5264.4},\"pso_create_us\":372.8,\"peak_mem\":5918720},\"first_mismatches\":[],\"provenance\":{\"toolchain\":\"tc-feba6f5e4bc6\",\"dxc\":\"dxcompiler.dll: 1.9(5184-21d28f72)(1.9.2602.17) - 1.9.2602.17 (21d28f727)\",\"env\":\"env_6649eb4a341c\"}}}"
+  },
+  {
+   "note": "WARP passed; running the differential test (hw:0 -O3, WARP -O3, hw:0 -O0) to cover the GPU and the -O0 question."
+  },
+  {
+   "cmd": "shaderlab run_differential_test --testcase-id tc_cfe254c28bf96429 --experiment-id exp_1a284b01fad6743f7",
+   "exit": 0,
+   "output": "{\"v\":\"shaderlab/1\",\"tool\":\"run_differential_test\",\"op\":\"diff_1a284b03d8f915533\",\"status\":\"ok\",\"verdict\":\"agree_pass\",\"summary\":\"AGREE: all 3 configs match the oracle exactly\",\"obs\":{\"tc\":\"tc_cfe254c28bf96429\",\"configs\":[{\"cfg\":\"hw:0 -O3 cs_6_0\",\"run\":\"run_1a284b0402ab41aec\",\"verdict\":\"pass\",\"mismatch\":0,\"out\":\"5d3f592e5c85\"},{\"cfg\":\"warp -O3 cs_6_0\",\"run\":\"run_1a284b03dbc71a085\",\"verdict\":\"pass\",\"mismatch\":0,\"out\":\"5d3f592e5c85\"},{\"cfg\":\"hw:0 -O0 cs_6_0\",\"run\":\"run_1a284b041707d8917\",\"verdict\":\"pass\",\"mismatch\":0,\"out\":\"5d3f592e5c85\"}],\"distinct_outputs\":1},\"ev\":[\"diff_1a284b03d8f915533\",\"run_1a284b0402ab41aec\",\"run_1a284b03dbc71a085\",\"run_1a284b041707d8917\"],\"lim\":[\"agreement across configs is not proof of correctness; WARP is not ground truth\"],\"next\":[\"record_result\"]}"
+  },
+  {
+   "note": "Adding WARP -O0 so the optimisation question is covered on both adapters."
+  },
+  {
+   "cmd": "shaderlab run_differential_test --testcase-id tc_cfe254c28bf96429 --experiment-id exp_1a284b01fad6743f7 --configs [{\"adapter\":\"warp\",\"args\":[\"-O0\"]},{\"adapter\":\"warp\"}]",
+   "exit": 0,
+   "output": "{\"v\":\"shaderlab/1\",\"tool\":\"run_differential_test\",\"op\":\"diff_1a284b05777643950\",\"status\":\"ok\",\"verdict\":\"agree_pass\",\"summary\":\"AGREE: all 2 configs match the oracle exactly\",\"obs\":{\"tc\":\"tc_cfe254c28bf96429\",\"configs\":[{\"cfg\":\"warp -O0 cs_6_0\",\"run\":\"run_1a284b057a4756ad1\",\"verdict\":\"pass\",\"mismatch\":0,\"out\":\"5d3f592e5c85\"},{\"cfg\":\"warp (default -O3) cs_6_0\",\"run\":\"run_1a284b05a1a008a0a\",\"verdict\":\"pass\",\"mismatch\":0,\"out\":\"5d3f592e5c85\"}],\"distinct_outputs\":1},\"ev\":[\"diff_1a284b05777643950\",\"run_1a284b057a4756ad1\",\"run_1a284b05a1a008a0a\"],\"lim\":[\"agreement across configs is not proof of correctness; WARP is not ground truth\"],\"next\":[\"record_result\"]}"
+  },
+  {
+   "note": "Recording the result as supported with all pass runs as evidence."
+  },
+  {
+   "cmd": "shaderlab record_result --hypothesis-id hyp_1a284b02d692aa89b --status supported --run-ids [\"run_1a284b02fa83447e0\",\"run_1a284b0402ab41aec\",\"run_1a284b03dbc71a085\",\"run_1a284b041707d8917\",\"run_1a284b057a4756ad1\"] --note All 65536 heights match the Python-model expect values exactly on warp -O3, warp -O0, hw:0 -O3 and hw:0 -O0 (diff_1a284b03d8f915533, diff_1a284b05777643950: agree_pass, 1 distinct output). -O0 changes nothing. Caveats: oracle is agent_supplied (examples/terrain/make_terrain_case.py), ub_free is the author's claim, single fixed input set, cs_6_0 only. No compiler-bug candidate.",
+   "exit": 0,
+   "output": "{\"v\":\"shaderlab/1\",\"tool\":\"record_result\",\"op\":\"hyp_1a284b02d692aa89b\",\"status\":\"ok\",\"verdict\":\"supported\",\"summary\":\"hyp_1a284b02d692aa89b -> supported (5 evidence run(s))\",\"ev\":[\"run_1a284b02fa83447e0\",\"run_1a284b0402ab41aec\",\"run_1a284b03dbc71a085\",\"run_1a284b041707d8917\",\"run_1a284b057a4756ad1\"]}"
+  }
+ ]
+}

@@ -3,9 +3,9 @@
     "shaderlab": {
       "type": "stdio",
       "command": "uv",
-      "args": ["run", "--project", "E:/Agent_Auto_Shader", "shaderlab-mcp"],
+      "args": ["run", "--project", "C:/path/to/ShaderLab", "shaderlab-mcp"],
       "env": {
-        "SHADERLAB_HOME": "E:/Agent_Auto_Shader/.shaderlab"
+        "SHADERLAB_HOME": "C:/path/to/ShaderLab/.shaderlab"
       }
     }
   }
